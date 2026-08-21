@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="C:/Users/ashee/Desktop/Data Analytics/CASE_STUDY/Case Study 02 - Production Estimation Analysis/04_EDA/production_tasks.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="3328"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="production_tasks" custom_title="0" dock_id="1" table="4,16:mainproduction_tasks"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011800ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">SELECT artist_experience_level, hours_variance_pct
+FROM production_tasks;
+
+SELECT AVG(hours_variance_pct)
+FROM production_tasks;
+
+SELECT artist_experience_level, AVG(hours_variance_pct)
+FROM production_tasks
+GROUP BY artist_experience_level;
+
+SELECT
+    artist_experience_level,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY artist_experience_level
+ORDER BY avg_variance_pct DESC;
+
+SELECT
+    department,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY department
+ORDER BY avg_variance_pct DESC;
+
+SELECT
+    hours_variance_pct,
+    CASE
+        WHEN hours_variance_pct &gt; 20 THEN 1
+        ELSE 0
+    END AS is_over_20
+FROM production_tasks
+LIMIT 10;
+
+SELECT
+    ROUND(AVG(
+        CASE WHEN hours_variance_pct &gt; 20 THEN 1 ELSE 0 END
+    ) * 100, 1) AS pct_over_20
+FROM production_tasks;
+
+SELECT
+    ROUND(AVG(
+        CASE WHEN ABS(hours_variance_pct) &lt;= 10 THEN 1 ELSE 0 END
+    ) * 100, 1) AS pct_within_10
+FROM production_tasks;
+
+-- BQ1
+SELECT
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    ROUND(AVG(
+        CASE WHEN ABS(hours_variance_pct) &lt;= 10 THEN 1 ELSE 0 END
+    ) * 100, 1) AS pct_within_10,
+    ROUND(AVG(
+        CASE WHEN hours_variance_pct &gt; 20 THEN 1 ELSE 0 END
+    ) * 100, 1) AS pct_over_20
+FROM production_tasks;
+------------------------------------------------------------------------------
+
+SELECT AVG(stage_escalated)
+FROM production_tasks;
+
+SELECT ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct
+FROM production_tasks;
+
+SELECT
+    artist_experience_level,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY artist_experience_level
+ORDER BY escalation_rate_pct DESC;
+
+-- BQ2
+SELECT
+    artist_experience_level,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    ROUND(AVG(revision_count), 2) AS avg_revisions,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY artist_experience_level
+ORDER BY escalation_rate_pct DESC;
+------------------------------------------------------------------------------
+
+-- BQ3
+SELECT
+    artist_experience_level,
+    shot_complexity,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY artist_experience_level, shot_complexity
+ORDER BY avg_variance_pct DESC;
+------------------------------------------------------------------------------
+
+-- BQ4
+SELECT
+    department,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY department
+ORDER BY avg_variance_pct DESC;
+
+SELECT
+    stage_order,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY stage_order
+ORDER BY stage_order;
+------------------------------------------------------------------------------
+
+-- BQ5
+SELECT
+    team_size_on_shot,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+WHERE has_invalid_team_size = 0
+GROUP BY team_size_on_shot
+ORDER BY team_size_on_shot;
+------------------------------------------------------------------------------
+
+-- BQ6
+SELECT
+    revision_count,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    COUNT(*) AS n
+FROM production_tasks
+WHERE has_invalid_revision_count = 0
+GROUP BY revision_count
+ORDER BY revision_count;
+------------------------------------------------------------------------------
+
+-- BQ7
+SELECT
+    CASE
+        WHEN artist_experience_level IN ('Junior', 'Mid') AND shot_complexity = 'High'
+        THEN 'High Risk Segment'
+        ELSE 'Rest'
+    END AS risk_segment,
+    ROUND(AVG(stage_escalated) * 100, 1) AS escalation_rate_pct,
+    ROUND(AVG(hours_variance_pct), 1) AS avg_variance_pct,
+    COUNT(*) AS n
+FROM production_tasks
+GROUP BY risk_segment;
+------------------------------------------------------------------------------
+
+
+</sql><current_tab id="0"/></tab_sql></sqlb_project>
